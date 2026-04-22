@@ -1,4 +1,3 @@
-
 import tkinter as tk
 from tkinter import ttk
 import matplotlib
@@ -55,8 +54,9 @@ def _stat_card(parent, title, value, subtitle="", color=None):
 
 class TeacherDashboard:
 
-    def __init__(self, notebook):
+    def __init__(self, notebook, on_switch_user=None):
         self.frame = tk.Frame(notebook, bg=C["bg"])
+        self.on_switch_user = on_switch_user
         self._build()
 
     def _build(self):
@@ -71,7 +71,7 @@ class TeacherDashboard:
         right = tk.Frame(toolbar, bg=C["surface"])
         right.pack(side="right", padx=16)
 
-        for text, cmd in [("Refresh", self._load), ("Export CSV", self._export)]:
+        for text, cmd in [("Refresh", self._load), ("Export CSV", self._export), ("⇄ Switch User", self._switch_user)]:
             btn = tk.Frame(right, bg=C["accent"], cursor="hand2")
             btn.pack(side="left", padx=4)
             lbl = tk.Label(btn, text=f" {text} ",
@@ -101,6 +101,10 @@ class TeacherDashboard:
                         lambda e: canvas.yview_scroll(-1*(e.delta//120), "units"))
 
         self._load()
+
+    def _switch_user(self):
+        if self.on_switch_user:
+            self.on_switch_user()
 
     def _load(self):
         for w in self._inner.winfo_children():
@@ -134,7 +138,7 @@ class TeacherDashboard:
         stats_row.pack(fill="x", padx=18, pady=(18, 8))
         tk.Frame(stats_row, bg=C["bg"]).pack(side="left")
 
-        _stat_card(stats_row, "TOTAL STUDENTS",  total, "submitted", C["accent"])
+        _stat_card(stats_row, "TOTAL ENTRIES",  total, "submitted", C["accent"])
         _stat_card(stats_row, "HIGH RISK",        high,  "need attention", C["warn"])
         _stat_card(stats_row, "MODERATE",         mid,   "watch closely",  C["mid"])
         _stat_card(stats_row, "LOW RISK",          low,  "doing well",     C["ok"])
@@ -203,7 +207,7 @@ class TeacherDashboard:
                         highlightthickness=1)
         card.pack(fill="x", padx=18, pady=(8, 8))
 
-        tk.Label(card, text="⚠️  AT-RISK STUDENTS",
+        tk.Label(card, text="⚠️  AT-RISK TIME FRAMES OF STUDENTS",
                  font=(FONT_FAMILY, 8, "bold"),
                  bg=C["surface"], fg=C["warn"]).pack(padx=16, pady=(12, 6), anchor="w")
 
@@ -255,7 +259,7 @@ class TeacherDashboard:
                          highlightthickness=1)
         card2.pack(fill="x", padx=18, pady=(0, 24))
 
-        tk.Label(card2, text="✅  DOING WELL",
+        tk.Label(card2, text="✅  DOING WELL TIME FRAMES OF STUDENTS",
                  font=(FONT_FAMILY, 8, "bold"),
                  bg=C["surface"], fg=C["ok"]).pack(padx=16, pady=(12, 6), anchor="w")
 

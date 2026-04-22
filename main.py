@@ -58,13 +58,25 @@ nb.pack(fill="both", expand=True)
 
 results_tab       = ResultsTab(nb)
 trend_tab         = TrendTab(nb)
-teacher_dashboard = TeacherDashboard(nb)
+teacher_dashboard = TeacherDashboard(nb, on_switch_user=None)
 
 def on_result(result, form_data, mood_result=None):
     results_tab.update(result, form_data, mood_result)
     nb.select(1)   # auto-switch to Results
 
-form_tab = StudentFormTab(nb, on_result=on_result)
+def switch_user():
+    """Unhide all tabs then reopen login window."""
+    # Re-show all tabs first
+    for tab in nb.tabs():
+        try:
+            nb.tab(tab, state="normal")
+        except Exception:
+            pass
+    root.title("Student Burnout Early Warning System")
+    LoginWindow(root, on_student_login, on_faculty_login)
+
+form_tab = StudentFormTab(nb, on_result=on_result, on_switch_user=switch_user)
+teacher_dashboard.on_switch_user = switch_user
 
 nb.add(form_tab.frame,          text="  Student Form  ")
 nb.add(results_tab.frame,       text="  Results       ")
@@ -75,18 +87,22 @@ def on_student_login(student_id: str):
     """Student sees Form, Results, Trend — not Teacher Dashboard."""
     form_tab._id_var.set(student_id)
     try:
-        nb.hide(3)   # hide Teacher Dashboard
+        nb.tab(3, state="hidden")   # hide Teacher Dashboard
     except Exception:
         pass
+    nb.tab(0, state="normal")
+    nb.tab(1, state="normal")
+    nb.tab(2, state="normal")
     nb.select(0)
     root.title(f"Student Burnout — {student_id}")
 
 def on_faculty_login(username: str):
     """Faculty sees only Teacher Dashboard."""
     try:
-        nb.hide(0)   # hide Student Form
-        nb.hide(1)   # hide Results
-        nb.hide(2)   # hide Trend Tracker
+        nb.tab(0, state="hidden")
+        nb.tab(1, state="hidden")
+        nb.tab(2, state="hidden")
+        nb.tab(3, state="normal")
     except Exception:
         pass
     nb.select(3)

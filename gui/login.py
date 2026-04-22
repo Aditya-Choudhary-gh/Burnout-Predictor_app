@@ -1,4 +1,3 @@
-
 import tkinter as tk
 from tkinter import ttk
 import hashlib
@@ -35,14 +34,18 @@ DEFAULT_STUDENT_PASSWORD = _hash("student123")
 
 def _verify_student(student_id: str, password: str) -> bool:
     try:
-        from db.mongo_handler import get_latest_by_student
-        record = get_latest_by_student(student_id)
-        if record is None:
-            return _hash(password) == DEFAULT_STUDENT_PASSWORD
-        return _hash(password) == DEFAULT_STUDENT_PASSWORD
-    except Exception:
-        return _hash(password) == DEFAULT_STUDENT_PASSWORD
+        from db.mongo_handler import get_student
 
+        student = get_student(student_id)
+
+        # Check both: valid ID + correct password
+        if student and _hash(password) == DEFAULT_STUDENT_PASSWORD:
+            return True
+        else:
+            return False
+
+    except Exception:
+        return False
 
 def _verify_faculty(username: str, password: str) -> bool:
     return FACULTY_CREDENTIALS.get(username.lower()) == _hash(password)
@@ -204,7 +207,7 @@ class LoginWindow:
         btn.bind("<Enter>", lambda _: btn.configure(bg=C["accent_glow"]) or lbl.configure(bg=C["accent_glow"]))
         btn.bind("<Leave>", lambda _: btn.configure(bg=C["accent"]) or lbl.configure(bg=C["accent"]))
 
-        tk.Label(pad, text="Default password: student123",
+        tk.Label(pad, text="Contact admin if you forgot your password",
                  font=(FONT, 8),
                  bg=C["surface"], fg=C["text_dim"]).pack(pady=(12, 0))
 
@@ -224,7 +227,7 @@ class LoginWindow:
             self.root.deiconify()
             self.on_student_login(sid)
         else:
-            self._s_err.configure(text="⚠  Incorrect password. Try 'student123'")
+            self._s_err.configure(text="Invalid Student ID or Password")
 
     def _build_faculty_form(self):
         self._clear_card()
@@ -258,7 +261,7 @@ class LoginWindow:
         btn.bind("<Enter>", lambda _: btn.configure(bg=C["accent"]) or lbl.configure(bg=C["accent"], fg=C["text"]))
         btn.bind("<Leave>", lambda _: btn.configure(bg=C["gold"]) or lbl.configure(bg=C["gold"], fg=C["bg"]))
 
-        tk.Label(pad, text="Usernames: faculty / teacher / admin\nDefault password: faculty123 / teacher123 / admin123",
+        tk.Label(pad, text="Contact admin if you forgot your password",
                  font=(FONT, 8),
                  bg=C["surface"], fg=C["text_dim"],
                  justify="left").pack(pady=(12, 0), anchor="w")

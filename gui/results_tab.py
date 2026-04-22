@@ -80,7 +80,7 @@ class ResultsTab:
     def _build_results(self, parent, result, form_data, mood_result):
         sid    = form_data.get("student_id", "—")
         label  = result.get("risk_label", result.get("prediction", "Unknown"))
-        score  = result.get("burnout_score", result.get("confidence", None))
+        score  = result.get("score", result.get("burnout_score", None))
         models = result.get("model_scores", {})
 
         color  = _risk_color(str(label))

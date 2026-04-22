@@ -1,4 +1,6 @@
 student_id,age,gender,course,semester,study_hours,sleep_hours,assign_pressure,exam_pressure,attend_stress,screen_time,stress_level,anxiety_level,exercise_freq,social_freq,emotional_exh,lost_motiv,support_level,mentally_drain,difficulty_conc,burnout_score,risk_label,confidence,notes,timestamp
+STU001,24,Male,BTech,6,0,0,0,6,0,0,5,5,,,,,0,,,0.062,Medium,93.8,,2026-04-20T13:12:34.706000
+STU001,21,Female,BCA,7,0,0,0,5,0,0,5,5,,,,,0,,,0.024,Medium,97.6,,2026-04-20T11:21:41.678000
 STU001,21,Male,BTech,4,0,0,0,5,0,0,7,5,,,,,0,,,0.145,Medium,85.5,,2026-04-20T11:06:51.972000
 STU001,21,Male,BTech,4,0,0,0,5,0,0,5,5,,,,,0,,,0.021,Medium,97.8,,2026-04-20T10:31:18.463000
 STU001,21,Male,BTech,4,0,0,0,5,0,0,5,5,,,,,0,,,0.029,Medium,97.0,,2026-04-20T10:18:40.966000

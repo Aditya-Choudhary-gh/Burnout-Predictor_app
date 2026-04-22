@@ -32,7 +32,18 @@ def predict(form_dict: dict) -> dict:
     proba  = model.predict_proba(row_sc)[0]
     conf   = round(float(max(proba)) * 100, 1)
     label  = label_enc.inverse_transform([pred])[0]
-    score  = round(float(proba[0]), 3)
+
+    # Weighted burnout score: High=1.0, Medium=0.5, Low=0.0
+    classes    = list(label_enc.classes_)
+    high_idx   = classes.index('High')   if 'High'   in classes else 0
+    medium_idx = classes.index('Medium') if 'Medium' in classes else 1
+    low_idx    = classes.index('Low')    if 'Low'    in classes else 2
+    score = round(
+        float(proba[high_idx]) * 1.0 +
+        float(proba[medium_idx]) * 0.5 +
+        float(proba[low_idx]) * 0.0,
+        3
+    )
 
     # Generate explanation visualization
     if SHAP_AVAILABLE and explainer is not None:
@@ -92,23 +103,39 @@ def _create_fallback_explanation(X_scaled, burnout_score):
     """Create a simple explanation plot when SHAP is not available"""
     try:
         # Create a simple bar chart showing the burnout score and key insights
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
-        
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4),
+                                        facecolor='#1A1010')
+        ax1.set_facecolor('#1A1010')
+        ax2.set_facecolor('#1A1010')
+
         # Left plot: Burnout score gauge
-        ax1.barh(['Burnout\nScore'], [burnout_score], color='#E74C3C' if burnout_score > 0.6 else '#F39C12' if burnout_score > 0.3 else '#27AE60')
+        bar_color = '#E74C3C' if burnout_score > 0.6 else '#E67E22' if burnout_score > 0.3 else '#2ECC71'
+        ax1.barh(['Burnout\nScore'], [burnout_score], color=bar_color)
         ax1.set_xlim(0, 1)
-        ax1.set_title('Prediction Result')
-        ax1.set_xlabel('Risk Level (0 Low → 1 High)')
-        
-        # Right plot: Model confidence info
-        confidence_text = f"Score: {burnout_score:.3f}\n\nModel: Logistic Regression\nAccuracy: 99.52%\n\nBased on:\n• Sleep patterns\n• Study load\n• Stress levels\n• Exercise habits"
-        ax2.text(0.1, 0.5, confidence_text, fontsize=11, verticalalignment='center',
-                bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
+        ax1.set_title('Prediction Result', color='#FFFFFF', fontsize=12, fontweight='bold')
+        ax1.set_xlabel('Risk Level (0 Low → 1 High)', color='#FFFFFF', fontsize=10)
+        ax1.tick_params(colors='#FFFFFF', labelsize=9)
+        for spine in ax1.spines.values():
+            spine.set_edgecolor('#FFFFFF')
+
+        # Right plot: Model info — centered under title
+        confidence_text = f"Score: {burnout_score:.3f}\n\nModel: Logistic Regression\nAccuracy: 87.00%\n\nBased on:\n• Sleep patterns\n• Study load\n• Stress levels\n• Exercise habits"
+        ax2.text(0.5, 0.5, confidence_text,
+                fontsize=12,
+                verticalalignment='center',
+                horizontalalignment='center',
+                color='#FFFFFF',
+                bbox=dict(boxstyle='round,pad=0.8',
+                          facecolor='#241515',
+                          edgecolor='#FFFFFF',
+                          linewidth=1.5,
+                          alpha=0.95))
         ax2.axis('off')
-        ax2.set_title('Model Information')
-        
+        ax2.set_title('Model Information', color='#FFFFFF', fontsize=12, fontweight='bold')
+
         plt.tight_layout()
-        plt.savefig('visuals/shap_live.png', dpi=120, bbox_inches='tight')
+        plt.savefig('visuals/shap_live.png', dpi=120, bbox_inches='tight',
+                    facecolor='#1A1010')
         plt.close(fig)
     except Exception as e:
         print(f"Warning: Could not create explanation plot: {e}")

@@ -1,4 +1,3 @@
-
 from db.models import BurnoutSubmission, init_db
 from datetime import datetime
 import pandas as pd
@@ -28,21 +27,21 @@ def insert_submission(form_dict: dict) -> str:
             gender=form_dict.get('gender', ''),
             course=form_dict.get('course', ''),
             semester=form_dict.get('semester', 0),
-            study_hours=form_dict.get('study_hours', 0),
-            sleep_hours=form_dict.get('sleep_hours', 0),
-            assign_pressure=form_dict.get('assign_pressure', 0),
+            study_hours=form_dict.get('study_hours_per_day', form_dict.get('study_hours', 0)),
+            sleep_hours=form_dict.get('sleep_hours_per_day', form_dict.get('sleep_hours', 0)),
+            assign_pressure=form_dict.get('assignment_pressure', form_dict.get('assign_pressure', 0)),
             exam_pressure=form_dict.get('exam_pressure', 0),
-            attend_stress=form_dict.get('attend_stress', 0),
-            screen_time=form_dict.get('screen_time', 0),
+            attend_stress=form_dict.get('attendance_stress', form_dict.get('attend_stress', 0)),
+            screen_time=form_dict.get('screen_time_hours', form_dict.get('screen_time', 0)),
             stress_level=form_dict.get('stress_level', 0),
             anxiety_level=form_dict.get('anxiety_level', 0),
-            exercise_freq=form_dict.get('exercise_freq', ''),
-            social_freq=form_dict.get('social_freq', ''),
-            emotional_exh=form_dict.get('emotional_exh', ''),
-            lost_motiv=form_dict.get('lost_motiv', ''),
+            exercise_freq=form_dict.get('exercise_frequency', form_dict.get('exercise_freq', '')),
+            social_freq=form_dict.get('socializing_frequency', form_dict.get('social_freq', '')),
+            emotional_exh=form_dict.get('emotionally_exhausted', form_dict.get('emotional_exh', '')),
+            lost_motiv=form_dict.get('lost_motivation', form_dict.get('lost_motiv', '')),
             support_level=form_dict.get('support_level', 0),
-            mentally_drain=form_dict.get('mentally_drain', ''),
-            difficulty_conc=form_dict.get('difficulty_conc', ''),
+            mentally_drain=form_dict.get('mentally_drained_frequency', form_dict.get('mentally_drain', '')),
+            difficulty_conc=form_dict.get('difficulty_concentrating', form_dict.get('difficulty_conc', '')),
             burnout_score=form_dict.get('burnout_score', 0.0),
             risk_label=form_dict.get('risk_label', ''),
             confidence=form_dict.get('confidence', 0.0),
@@ -182,4 +181,15 @@ def get_all_latest() -> pd.DataFrame:
         raise e
     except Exception as e:
         raise Exception(f"Failed to fetch latest submissions: {str(e)}")
+    
+def get_student(student_id):
+    try:
+        _get_connection()
 
+        # Check if any submission exists for this student
+        student = BurnoutSubmission.objects(student_id=student_id).first()
+
+        return student
+    except Exception as e:
+        print("DB Error:", e)
+        return None
